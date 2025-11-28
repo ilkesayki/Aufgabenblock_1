@@ -12,53 +12,54 @@
 #include <string>
 #include <iomanip>
 
-// Global time declaration (Needed for synchronization across the system).
+
 extern double dGlobaleZeit;
 
 class Fahrzeug {
 private:
-    static int p_iMaxID; // Static counter for unique ID generation.
+    static int p_iMaxID; //for unique ID generation
 
-protected: // <--- ID and Name moved to protected
-    // Stammdaten (Core Data) and members requiring subclass access.
-    const int p_iID;	// Unique, constant ID.
-    std::string p_sName; // Vehicle Name.
+protected:
 
-    // Simulation Parameters
+    const int p_iID;
+    std::string p_sName;
+
+
     double p_dMaxGeschwindigkeit;
-    double p_dGesamtStrecke;	// Total distance (km).
-    double p_dGesamtZeit;		// Total time (h).
-    double p_dZeit;				// Last processed time (for synchronization).
+    double p_dGesamtStrecke;	//km
+    double p_dGesamtZeit;		//h
+    double p_dZeit;				//processed time
 
 public:
-    // Constructors
+
     Fahrzeug(std::string name = "");
     Fahrzeug(std::string name, double maxGeschwindigkeit);
 
-    // Virtual Destructor (CRITICAL for correct polymorphic memory cleanup).
-    virtual ~Fahrzeug();
 
-    // --- Rule of Three/Five Implementation ---
-    Fahrzeug(const Fahrzeug&) = delete;			// Copy Constructor DELETED (Enforce single ownership/Smart Pointers).
-    Fahrzeug& operator=(const Fahrzeug& other);	// Assignment operator defined (Copies only Name/Stammdaten).
+    virtual ~Fahrzeug(); // virtual for polymorphic memory cleanup (importent for the unterklassen)
 
-    // Public Getters (Required due to p_iID/p_sName being protected).
+
+    Fahrzeug(const Fahrzeug&) = delete;			//enforce single ownership/prevents duplication(Smart Pointers)
+    Fahrzeug& operator=(const Fahrzeug& other);	//output operator (copies only name)
+
+    //gives access to get p_iID and p_sName from protected
     int getID() const { return p_iID; }
     const std::string& getName() const { return p_sName; }
 
-    // Comparison Operator (Based on p_dGesamtStrecke).
+
     bool operator<(const Fahrzeug& other) const;
 
-    // --- Virtual Methods (Polymorphism) ---
-    virtual double dGeschwindigkeit() const;
-    virtual void vAusgeben(std::ostream& o) const; // YENİ İMZA
-    virtual void vSimulieren();
 
-    // Static Header output function.
+    virtual double dGeschwindigkeit() const;		//can be override from Fahrrad unterklasse
+    virtual void vAusgeben(std::ostream& o) const; 	//polymorphic output function can be override
+    virtual void vSimulieren();						//main function for simulation override from PKW to
+    												//use tank capacity and remaining fuel
+
+    // Static Header output function(Creates table)
     static void vKopf();
 };
 
-// Non-member Output Operator (CRITICAL for polymorphic output).
+// non-member output operator (for polymorphic output).
 std::ostream& operator<<(std::ostream& o, const Fahrzeug& fzg);
 
 #endif /* FAHRZEUG_H_ */
